@@ -435,6 +435,13 @@ app.use((err, req, res, next) => {
   const a = readJson('account.json', {});
   await q('INSERT INTO account(id,data) VALUES(1,$1) ON CONFLICT DO NOTHING', [{ holder: a.holder || 'Account holder', currency: a.currency || 'USD', status: a.status || 'Active',
     identityVerified: false, balance_cents: Math.round((a.balance || 0) * 100), held_cents: Math.round((a.held || 0) * 100), pending_cents: Math.round((a.pending || 0) * 100) }]);
+  if (process.env.SET_BALANCE) {
+    const v = Number(process.env.SET_BALANCE);
+    if (isFinite(v) && v >= 0) {
+      await q("UPDATE account SET data = jsonb_set(data,'{balance_cents}',to_jsonb($1::bigint)) WHERE id=1", [Math.round(v * 100)]);
+      console.log(`  Balance set to $${v.toFixed(2)} from SET_BALANCE. Remove that setting once the new figure appears.`);
+    } else console.log('  SET_BALANCE ignored: it is not a valid number.');
+  }
   if (await userCount() === 0) {
     SETUP_CODE = process.env.SETUP_CODE || crypto.randomBytes(9).toString('base64url');
     console.log(`\n  ITHQEN is not set up yet. Open ${BASE_URL}/setup and enter your setup code.`);
