@@ -41,8 +41,25 @@
     const o=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac OS/.test(u)?'macOS':/Linux/.test(u)?'Linux':'an unknown system';
     return b+' on '+o};
 
+  const eyeIcon=h=>h?'<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 6c5 0 8.5 4.2 9.5 6-.5 1-1.6 2.5-3.3 3.8M6.5 7.6C4.6 8.9 3.3 10.7 2.5 12c1 1.8 4.5 6 9.5 6 1.4 0 2.7-.3 3.8-.8"/>':'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>';
+  const logoutMob='<div class="mob-only" style="margin-top:28px"><button class="btn logout" data-out>Log out</button></div>';
+  function mobHome(){
+    const qa=[can('withdrawals:request')?['wdgo','Withdraw','<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',1]:null,
+      ['transactions:history','History','<path d="M4 7h16M4 12h16M4 17h10"/>'],
+      ['transactions:statements','Statements','<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>'],
+      ['security','Security','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],
+      ['profile:help','Help','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2.2M12 17h.01"/>']].filter(Boolean);
+    return `<div class="mob-only"><div class="bal-card"><div class="bal-top"><span>Available balance</span><button class="eye" data-hide aria-label="${S.hide?'Show':'Hide'} balances" aria-pressed="${S.hide}"><svg viewBox="0 0 24 24">${eyeIcon(S.hide)}</svg></button></div>
+      <div class="bal-amt">${mask(fmt(available()))}</div>
+      <div class="bal-meta"><div><span>Total</span><b>${mask(fmt(ACCOUNT.balance))}</b></div><div><span>Pending</span><b>${mask(fmt(ACCOUNT.pending))}</b></div><span class="badge b-done">${ACCOUNT.status}</span></div></div>
+      <div class="qa">${qa.map(i=>`<button ${i[3]?`data-act="${i[0]}"`:`data-go="${i[0]}"`}><i><svg viewBox="0 0 24 24">${i[2]}</svg></i>${i[1]}</button>`).join('')}</div></div>`;
+  }
+  function recentHtml(){
+    const t=(ACCOUNT.transactions||[]).slice(0,5);
+    return t.length?`<div class="list">${t.map(x=>`<div class="row"><div style="min-width:0"><div class="t">${esc(x.description)}</div><div class="m">${esc(x.ref)} · ${new Date(x.at).toLocaleDateString([], {dateStyle:'medium'})}</div></div><div class="a">${mask(fmt(x.amount))}</div></div>`).join('')}</div>`:emptyBox('No account activity yet','Transactions will appear here once they are recorded on your account.');
+  }
   function head(title,sub,hideBtn){
-    return `<div class="top"><div><h1>${title}</h1><p>${sub}</p></div><div class="actions"><div class="bellwrap" id="bellwrap">${bellHtml()}</div>${hideBtn===false?'':`<button class="ghost" id="hide" aria-pressed="${S.hide}">${S.hide?'Show balances':'Hide balances'}</button>`}<button class="ghost mobout" data-out>Log out</button></div></div>`;
+    return `<div class="top"><div class="tl-wrap">${S.view==='overview'?'<div class="avatar mob-only">'+esc(ACCOUNT.holder.charAt(0))+'</div>':''}<div><h1>${title}</h1><p>${sub}</p></div></div><div class="actions"><div class="bellwrap" id="bellwrap">${bellHtml()}</div>${hideBtn===false?'':`<button class="ghost" data-hide aria-pressed="${S.hide}">${S.hide?'Show balances':'Hide balances'}</button>`}<button class="ghost mobout" data-out>Log out</button></div></div>`;
   }
   const emptyBox=(t,m)=>`<div class="list"><div class="empty"><b>${t}</b>${m}</div></div>`;
   const walletCard=()=>`<div class="wallet"><div class="cur"><span>ITHQEN Wallet</span><span>${ACCOUNT.currency}</span></div><div class="n">${mask(fmt(available()))}</div><div class="cur" style="margin:-10px 0 20px"><span>Available balance</span></div>${can('withdrawals:request')?'<button class="btn solid" data-act="wdgo" style="min-height:44px;padding:0 26px">Withdraw</button>':'<span class="muted">Your access level is view-only.</span>'}</div>`;
@@ -54,17 +71,17 @@
       const cats=[['all','All'],['account','Account'],['security','Security'],['withdrawals','Withdrawals']];
       const shown=S.notes.filter(n=>S.prefs['n_'+n.cat]&&(S.nf==='all'||S.nf===n.cat));
       const active=curW()?`<div class="card" style="margin-bottom:28px"><div class="actions" style="justify-content:space-between"><div><div class="t">Withdrawal request of ${mask(fmt(curW().amount))}</div><div class="muted">Funds are not debited until the request is completed.</div></div><div class="actions">${badge(curW().stage)}<button class="ghost" data-act="wdgo">View</button></div></div></div>`:'';
-      return head(ACCOUNT.holder,'Account overview')+active+
-      `<div class="stats">
+      return head(ACCOUNT.holder,'Account overview')+mobHome()+active+
+      `<div class="stats dsk">
         <div class="stat"><span>Total balance</span><b>${mask(fmt(ACCOUNT.balance))}</b></div>
         <div class="stat"><span>Available balance</span><b>${mask(fmt(available()))}</b></div>
         <div class="stat"><span>Pending balance</span><b>${mask(fmt(ACCOUNT.pending))}</b></div>
         <div class="stat"><span>Account status</span><b style="font-size:1.25rem;padding-top:8px"><span class="badge b-done">${ACCOUNT.status}</span></b></div></div>
-      <div class="grid"><section><h2 class="s">Digital wallet</h2>${walletCard()}</section>
+      <div class="grid ov"><section class="dsk"><h2 class="s">Digital wallet</h2>${walletCard()}</section>
       <section><div class="actions" style="justify-content:space-between;margin-bottom:14px"><h2 class="s" style="margin:0">Notifications${unread?` <span class="count">${unread}</span>`:''}</h2>${unread?'<button class="link-s" data-act="readall">Mark all read</button>':''}</div>
         <div class="chips">${cats.map(([k,l])=>`<button class="chip" aria-pressed="${S.nf===k}" data-nf="${k}">${l}</button>`).join('')}</div>
         ${shown.length?`<div class="list">${shown.map(n=>`<div class="row note ${n.read?'':'unread'}"><div><div class="t">${esc(n.title)}</div><div class="m">${esc(n.body)}</div><div class="m">${n.time}</div></div></div>`).join('')}</div>`:emptyBox('No notifications','Account alerts, security notices and withdrawal updates will appear here.')}</section></div>
-      <section><h2 class="s">Account activity</h2>${emptyBox('No account activity yet','Transactions will appear here once they are recorded on your account.')}</section>`;
+      <section class="act"><h2 class="s">Account activity</h2>${recentHtml()}</section>`;
     },
     account(){
       return head('My Account','Details held for this account.')+
@@ -139,7 +156,7 @@
           <div class="row"><div><div class="t">Display currency</div><div class="m">Set by the account</div></div><span>${ACCOUNT.currency}</span></div></div>`,
         help:help,docs:docs
       }[t]();
-      return head('Profile','Your information, preferences and help.',false)+tabs('profile',[['personal','Personal'],['preferences','Preferences'],['help','Help and support'],['docs','Documentation']])+body;
+      return head('Profile','Your information, preferences and help.',false)+tabs('profile',[['personal','Personal'],['preferences','Preferences'],['help','Help and support'],['docs','Documentation']])+body+logoutMob;
     }
   };
 
@@ -285,12 +302,13 @@
     let nn=c('[data-nid]');if(nn){const id=Number(nn.dataset.nid),it=S.notes.find(x=>x.id===id);if(it&&!it.read){it.read=true;api('/api/notifications/read','POST',{id}).catch(()=>{});refreshBell()}return}
     if(c('[data-out]')){api('/api/logout','POST',{}).catch(()=>{}).then(()=>{location.href='/'});return}
     let n;
+    if(n=c('[data-go]')){const[v,k]=n.dataset.go.split(':');go(v,k);return}
     if(n=c('[data-v]')){go(n.dataset.v);return}
     if(n=c('[data-adm]')){admAct(n.dataset.adm);return}
     if(n=c('[data-tab]')){const[v,k]=n.dataset.tab.split(':');S.tabs[v]=k;S.err='';render();return}
     if(n=c('[data-nf]')){S.nf=n.dataset.nf;render();return}
     if(n=c('[data-pref]')){const k=n.dataset.pref;S.prefs[k]=!S.prefs[k];if(k==='hide')S.hide=S.prefs.hide;render();return}
-    if(c('#hide')){S.hide=!S.hide;render();return}
+    if(c('[data-hide]')){S.hide=!S.hide;render();return}
     if(!(n=c('[data-act]')))return;
     const a=n.dataset.act;
     if(a==='wdgo')return wdOpen();
