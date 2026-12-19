@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>ITHQEN</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet"><style>
+:root{
+  color-scheme:dark;
+  --navy-950:#060b16; --navy-900:#0a1222; --navy-800:#0f1a30; --charcoal:#171a21; --charcoal-2:#1e222b;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+  --text:#f5f3ee; --muted:#98a1b3; --gold:#c9a96b; --gold-soft:rgba(201,169,107,.14);
+  --pos:#8fc5a1; --neg:#e8e6e1;
+  --serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--navy-950);color:var(--text);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+.screen{min-height:100vh;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Landing */
+.landing{display:grid;place-items:center;padding:32px 24px;text-align:center;
+  background:radial-gradient(900px 520px at 50% 38%,var(--navy-800),var(--navy-950) 72%)}
+.wordmark{font:500 clamp(2.6rem,9vw,4.75rem)/1 var(--serif);letter-spacing:.34em;margin:0 -.34em 0 0;text-indent:0}
+.rule{width:56px;height:1px;background:var(--gold);margin:32px auto}
+.welcome{max-width:34ch;margin:0 auto 44px;color:var(--muted);font-weight:300;font-size:1.0625rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 38px;border:1px solid var(--gold);background:transparent;
+  color:var(--text);font-weight:500;letter-spacing:.04em;border-radius:2px;transition:background .25s,color .25s}
+.btn:hover{background:var(--gold);color:var(--navy-950)}
+.btn.solid{background:var(--gold);color:var(--navy-950)}
+.btn.solid:hover{background:#d8bb80}
+.foot{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;color:var(--muted);font-size:.8125rem;font-weight:300}
+
+/* Sign in */
+.signin{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(6,11,22,.82);backdrop-filter:blur(8px)}
+.panel{width:100%;max-width:400px;background:var(--navy-900);border:1px solid var(--line-strong);padding:36px 32px;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h2{font:500 1.9rem/1.2 var(--serif);margin:0 0 6px}
+.panel p{margin:0 0 26px;color:var(--muted);font-size:.9375rem}
+label{display:block;font-size:.875rem;color:var(--muted);margin-bottom:6px}
+input{width:100%;height:48px;padding:0 14px;margin-bottom:18px;background:var(--charcoal);border:1px solid var(--line);color:var(--text);font:inherit;border-radius:2px;transition:border-color .2s}
+input:focus{outline:none;border-color:var(--gold)}
+.panel .btn{width:100%}
+.link{background:none;border:0;color:var(--muted);padding:14px 0 0;width:100%;font-size:.875rem}
+.link:hover{color:var(--text)}
+.note{font-size:.8125rem;color:var(--muted);margin:16px 0 0;text-align:center}
+
+
+a.btn{text-decoration:none}</style></head><body>
+<section class="screen landing"><div><h1 class="wordmark">ITHQEN</h1><div class="rule"></div>
+<p class="welcome">Welcome. Your accounts, securely in one place.</p><a class="btn" href="/login">Access Account</a></div>
+<div class="foot">Private access by invitation</div></section></body></html>
