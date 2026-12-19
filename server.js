@@ -96,7 +96,8 @@ const byIp = req => req.ip, byIpEmail = req => req.ip + '|' + norm(req.body && r
 
 const mailer = process.env.SMTP_HOST ? nodemailer.createTransport({
   host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: Number(process.env.SMTP_PORT) === 465,
-  auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined }) : null;
+  auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+  connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000 }) : null;
 async function sendMail(to, subject, text) {
   if (!mailer) return false;
   try { await mailer.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER || 'ITHQEN <no-reply@localhost>', to, subject, text }); return true; }
@@ -346,7 +347,7 @@ app.post('/api/admin/invitations', admin, async (req, res) => {
   const tok = newToken(), t = now(), link = `${BASE_URL}/invite/${tok}`;
   const id = (await one('INSERT INTO invitations(email,role,token_hash,invited_by,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING id', [email, role, sha(tok), req.user.email, t, t + hours * 3600e3])).id;
   const emailed = await sendMail(email, 'You have been invited to ITHQEN', `You have been invited to a private ITHQEN account.\n\nUse this one-time link to create your password. It expires in ${hours} hours.\n\n${link}\n\nIf you were not expecting this, ignore this email.`);
-  res.json({ id, link, emailed, expires_at: t + hours * 3600e3 });
+  res.json({ id, link, emailed, mail: !mailer ? 'off' : emailed ? 'sent' : 'failed', expires_at: t + hours * 3600e3 });
 });
 app.post('/api/admin/invitations/:id/revoke', admin, async (req, res) => {
   const r = await q("UPDATE invitations SET status='revoked' WHERE id=$1 AND status='pending'", [parseInt(req.params.id, 10) || 0]);

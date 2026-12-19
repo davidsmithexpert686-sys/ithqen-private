@@ -109,7 +109,7 @@
       const opts=sel=>Object.keys(A.roles).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(A.roles[k].label)}</option>`).join('');
       const SB={active:'b-done',suspended:'b-susp',pending:'b-rev',accepted:'b-done',expired:'b-cancel',revoked:'b-cancel'};
       const st=x=>`<span class="badge ${SB[x]}">${x[0].toUpperCase()+x.slice(1)}</span>`;
-      const link=A.link?`<div class="card conf"><h3>Invitation created</h3><p>${A.link.emailed?'An email was sent to '+esc(A.link.email)+'.':'Email delivery is not configured, so share this link with '+esc(A.link.email)+' privately.'} The link works once, is shown only now, and expires ${d(A.link.expires_at)}.</p><div class="linkbox"><input id="invlink" readonly value="${esc(A.link.link)}"><button class="ghost" data-adm="copy">Copy</button></div></div>`:'';
+      const link=A.link?`<div class="card conf"><h3>Invitation created</h3><p>${A.link.emailed?'An email was sent to '+esc(A.link.email)+'.':(A.link.mail==='failed'?'The email could not be sent, so share this link with '+esc(A.link.email)+' privately.':'Email delivery is not configured, so share this link with '+esc(A.link.email)+' privately.')} The link works once, is shown only now, and expires ${d(A.link.expires_at)}.</p><div class="linkbox"><input id="invlink" readonly value="${esc(A.link.link)}"><button class="ghost" data-adm="copy">Copy</button></div></div>`:'';
       return head('Access','Control who can use this platform.',false)+(A.msg?`<div class="banner">${esc(A.msg)}</div>`:'')+link+
       `<div class="grid"><section><h2 class="s">Invite someone</h2><form class="form" id="iform" novalidate>
         <label for="i_email">Email address</label><input id="i_email" type="email" autocomplete="off">
