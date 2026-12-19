@@ -1,4 +1,5 @@
 (function(){
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const root=document.getElementById('root'), p=location.pathname, q=new URLSearchParams(location.search);
   const api=async(url,method,body)=>{
     const r=await fetch(url,{method:method||'GET',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'ithqen'},body:body?JSON.stringify(body):undefined});
@@ -21,7 +22,7 @@
 
   if(p==='/login'){
     const f=view('Sign in','Access is by invitation only.',F('em','Email address','email','autocomplete="username"')+F('pw','Password','password','autocomplete="current-password"'),'Sign in',
-      '<p class="alt"><a href="/forgot">Forgot your password?</a></p>',q.get('expired')?'Your session ended. Please sign in again.':q.get('reset')?'Password updated. Sign in with your new password.':'');
+      '<p class="alt"><a href="/forgot">Forgot your password?</a></p><p class="alt"><a href="/privacy">Privacy policy</a> \u00b7 <a href="/terms">Terms of service</a></p>',q.get('expired')?'Your session ended. Please sign in again.':q.get('reset')?'Password updated. Sign in with your new password.':'');
     onSubmit(f,0,async()=>{await api('/api/login','POST',{email:v('em'),password:v('pw')});location.href='/app'});
   }else if(p==='/setup'){
     const f=view('Create the administrator account','Enter the setup code shown in your server console, then choose your own email and password.',
@@ -30,6 +31,8 @@
   }else if(p==='/forgot'){
     const f=view('Reset your password','Enter your email address and we will send a reset link if the account exists.',F('em','Email address','email','autocomplete="username"'),'Send reset link','<p class="alt"><a href="/login">Back to sign in</a></p>');
     onSubmit(f,0,async()=>{await api('/api/forgot','POST',{email:v('em')});view('Check your email','If an account exists for that address, a reset link is on its way. It works once and expires in one hour.','','','<p class="alt"><a href="/login">Back to sign in</a></p>')});
+  }else if(p==='/privacy'||p==='/terms'){
+    api('/api/documents/'+p.slice(1)).then(d=>{root.innerHTML='<div class="panel" style="max-width:720px"><a class="wm" href="/">ITHQEN</a><div class="rule" style="margin:22px 0"></div><h1>'+esc(d.title)+'</h1><p>Last updated '+esc(d.updated)+'</p>'+d.sections.map(s=>'<h2 class="dh">'+esc(s.h)+'</h2>'+s.p.map(t=>'<p class="dp">'+esc(t)+'</p>').join('')).join('')+'<p class="alt"><a href="/login">Back to sign in</a></p></div>'}).catch(e=>invalid(e.message));
   }else if(p.startsWith('/invite/')){
     api('/api/invite/'+encodeURIComponent(tok)).then(d=>{
       const f=view('Accept your invitation','Choose a password to activate your private ITHQEN access.',F('em','Email address','email','disabled')+F('pw','Password (12+ characters)','password',PW)+F('pw2','Confirm password','password',PW),'Create account');

@@ -161,6 +161,22 @@ select:focus{outline:none;border-color:var(--gold)}.row select{width:auto;height
 .linkbox{display:flex;gap:10px;margin-top:10px}.linkbox input{margin:0;font-size:.8125rem}
 .row .actions{justify-content:flex-end}.b-susp{color:#e9a3a3}
 .ghost.danger:hover{border-color:#e9a3a3;color:#e9a3a3}
+/* v4 additions */
+.bellwrap{position:relative}
+.bell{position:relative;width:40px;height:40px;display:grid;place-items:center;background:none;border:1px solid var(--line-strong);border-radius:2px;color:var(--muted);transition:color .2s,border-color .2s}
+.bell:hover,.bell[aria-expanded="true"]{color:var(--text);border-color:var(--gold)}
+.bell svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5}
+.dotc{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--gold);color:var(--navy-950);font:600 .6875rem/18px var(--sans);text-align:center}
+.npanel{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,calc(100vw - 40px));max-height:70vh;overflow:auto;background:var(--navy-900);border:1px solid var(--line-strong);box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:30;animation:rise .2s ease}
+.nphead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.nitem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 16px}
+.nitem:hover{background:var(--navy-800)}
+.nitem.unread{border-left:2px solid var(--gold);background:var(--gold-soft)}
+.nitem span{display:block}.nitem .t{font-weight:500}.nitem .m{color:var(--muted);font-size:.8125rem;overflow-wrap:anywhere}
+.nfoot{display:block;width:100%;background:none;border:0;padding:13px;color:var(--gold);font-size:.875rem}
+.card details,details.card summary{cursor:pointer}
+details.card{padding:16px 20px}details.card p{color:var(--muted);font-size:.9375rem;max-width:72ch}
+@media (max-width:860px){.npanel{position:fixed;left:12px;right:12px;width:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}}
 </style></head><body>
 <div id="app" class="screen app">
   <aside class="side">

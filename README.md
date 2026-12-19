@@ -1,29 +1,27 @@
 # ITHQEN: private, invitation-only access
 
-## Run it
-    npm install
-    npm start
-On first start the console prints a one-time **setup code**. Open `/setup`, enter the code, then choose your own
-email and password. That account becomes the administrator. After that `/setup` is closed and there is no public registration.
+Storage is Postgres (`DATABASE_URL`). Nothing is kept on the web server's disk, so redeploys do not lose data.
 
-## Configure (copy `.env.example`, set the variables in your host)
-- `BASE_URL` – the public https address (used in invitation and reset links).
-- `NODE_ENV=production` – turns on Secure cookies and HSTS. Serve only over HTTPS.
-- `TRUST_PROXY=1` – when behind one reverse proxy.
-- `SMTP_*`, `MAIL_FROM` – to email invitations and reset links. Without SMTP, the invitation link is shown once to the
-  administrator to share privately, and reset links are written to the server console.
-- `INVITE_TTL_HOURS` – default invitation lifetime (the admin can pick 24 h, 3 d or 7 d per invitation).
+## Settings (set as environment variables on your host)
+See `.env.example`. `DATABASE_URL`, `DATA_SECRET`, `BASE_URL`, `NODE_ENV`, `TRUST_PROXY` and `SETUP_CODE` are needed.
+`ORG_NAME`, `CONTACT_EMAIL`, `GOVERNING_LAW` and `REGULATORY_STATEMENT` fill the legal documents; until set, they show
+"[to be provided by the operator]". Add the `SMTP_*` settings to email invitations and password resets.
 
-## What is enforced on the server
-- Passwords: argon2id, 12+ characters. Invitation, reset and session tokens are random 256-bit values; only SHA-256 hashes are stored.
-- Sessions: HttpOnly, SameSite=Strict cookies; 30-minute idle and 12-hour absolute timeouts; suspending a user ends their sessions.
-- Invitations: single-use, expiring, revocable. Reset links: single-use, 1 hour.
-- Roles: `admin` (manage access), `member` (view + request withdrawals), `viewer` (view only), checked on every API call.
-- The dashboard page, its script and the account data are only served to signed-in users.
-- Rate limits on sign-in, setup, reset and invitation acceptance. CSRF header and Origin check on all writes. Strict CSP.
-- Admins cannot suspend, demote or remove themselves, so one administrator always remains.
+## First run
+`npm install`, `npm start`, open `/setup`, enter `SETUP_CODE`, choose your email and password.
+The opening balance is read once from `account.json` when the database is first created. After that, the balance
+changes only when an administrator marks a withdrawal Completed.
 
-## Not included yet
-Two-factor authentication, server-side storage of withdrawal requests (the withdrawal flow is still a front-end prototype),
-and an audit log. Account figures come from `account.json`; replace it with your real data source.
-Back up `data/ithqen.db`. Run a single instance (SQLite); the rate limiter is in memory.
+## Editing content
+- `fees.json`: list real fees only, e.g. `[{"name":"Wire fee","amount":"$25.00","purpose":"Cost of the bank transfer","channel":"Card payment inside this app"}]`. Empty means no fees.
+- `documents.json`: the Privacy policy and Terms of service text. These are drafts. Have a qualified lawyer review them for your jurisdiction and business before relying on them.
+
+## Withdrawals
+Customers enter an amount and destination, upload three documents (encrypted at rest) and submit. Administrators review them
+under Access, then Approve verification, Mark completed (records a ledger transaction and lowers the balance) or Reject with a reason.
+Marking completed does not move money; do it only after you have sent the funds.
+
+## Security summary
+argon2id passwords; random single-use invitation and reset tokens stored only as hashes; HttpOnly SameSite=Strict sessions with idle and
+absolute timeouts; role checks on every request; rate limits; CSRF header and Origin checks; strict CSP; AES-256-GCM encryption for
+withdrawal destinations and documents. Not included: two-factor sign-in, an audit log.
